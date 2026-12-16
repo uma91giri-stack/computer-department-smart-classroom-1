@@ -5,6 +5,12 @@ __pycache__/
 # converter scratch output
 tools/preview.png
 
+# the videos you convert stay on your PC - they are far too big for git
+*.mp4
+*.mov
+*.avi
+*.mkv
+
 # Windows junk
 Thumbs.db
 desktop.ini

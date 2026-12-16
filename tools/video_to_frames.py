@@ -58,6 +58,11 @@ def fit_2to1(img, stretch):
 
 def to_bits(img, args):
     """PIL image -> (64,128) bool, True = white pixel (lit)"""
+    box = getattr(args, "crop_box", None)
+    if box:
+        w, h = img.size
+        img = img.crop((int(box[0] * w), int(box[1] * h),
+                        int(box[2] * w), int(box[3] * h)))
     img = fit_2to1(img, args.stretch).convert("L")
     if args.brightness != 1.0:
         img = img.point(lambda p: min(255, int(p * args.brightness)))
@@ -147,12 +152,24 @@ def main():
     ap.add_argument("--threshold", type=int, default=110, help="black/white cut with --no-dither")
     ap.add_argument("--no-dither", action="store_true", help="hard black/white (text, logos)")
     ap.add_argument("--stretch", action="store_true", help="squash to 2:1 instead of cropping")
+    ap.add_argument("--crop", default="",
+                    help="zoom into a part of the picture: L,T,R,B as 0..1, e.g. 0,0,0.7,1")
     ap.add_argument("--invert", action="store_true", help="swap black and white")
     ap.add_argument("--brightness", type=float, default=1.15, help="pre-brighten, default 1.15")
     ap.add_argument("--preview", action="store_true", help="write preview.png")
     args = ap.parse_args()
 
     args.dither = not args.no_dither
+
+    args.crop_box = None
+    if args.crop:
+        try:
+            box = [float(v) for v in args.crop.replace(" ", "").split(",")]
+            if len(box) != 4:
+                raise ValueError
+            args.crop_box = box
+        except ValueError:
+            ap.error("--crop wants four numbers 0..1: left,top,right,bottom  (e.g. 0,0,0.7,1)")
 
     ext = os.path.splitext(args.input)[1].lower()
     if os.path.isdir(args.input):

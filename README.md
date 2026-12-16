@@ -129,6 +129,19 @@ just keep track of which one is which.
   module**, do not count from one end.
 * If the picture tears or flickers, shorten the wires and set `I2C_HZ = 100000`.
 
+### 3.6 How to read the picture
+
+* The Uno is drawn the way the real board looks from above: USB socket and
+  power jack on the left, the two digital header strips along the **top** edge,
+  `POWER` and `ANALOG IN` along the **bottom** edge, the ATmega328P chip, the
+  16 MHz crystal and both ICSP headers where they really are.
+* Every wire carries a number. The same number appears three times: in a small
+  circle right at each end (so you can trace a single wire without following it
+  across the page), and in the **THE 10 WIRES** list on the right.
+* Pins marked `~` are the PWM pins - they are the only ones that can fade an LED.
+* The bottom left box shows the 3 LEDs with their 220 ohm resistors; the text in
+  that box (`D3`, `D5`, `D6`) is the same pin name printed on the board.
+
 ---
 
 ## 4. Software setup
@@ -290,6 +303,7 @@ Copy the produced `.bin` to the card root as `clip1.bin`, `clip2.bin`, …
 | `--threshold 110` | brightness cut for `--no-dither` (0–255, lower = brighter) |
 | `--brightness 1.4` | brighten a dark video before converting |
 | `--stretch` | squash to 2:1 instead of cropping the sides |
+| `--crop 0,0,0.7,1` | zoom into part of the picture — left, top, right, bottom as 0…1 |
 | `--invert` | swap black and white (white background clips) |
 | `--preview` | write `preview.png` with 8 frames so you can check |
 | `-o name.bin` | output file name |
@@ -308,6 +322,8 @@ of the frame.
    `clip4.bin : 144 frames, 144.0 kB, 12.0 s at 12 fps` and it writes `preview.png`.
 4. Open `preview.png`. Too dark? → add `--brightness 1.4`. Too “dotty”?
    → try `--no-dither`. Ugly crop? → `--stretch` or `--start/--dur`.
+   Something small at the side of the picture? → `--crop 0,0,0.7,1`
+   (keeps the left 70 % and blows it up to the full screen).
 5. Copy `clip4.bin` to the card root (`copy_to_sd.py` does it for you).
 6. Card back in the module → your clip plays after `clip3.bin`.
 
