@@ -1,0 +1,11 @@
+# Keep one line-ending convention so git stops warning about LF/CRLF.
+* text=auto eol=lf
+
+# Binary files: never touch them.
+*.png binary
+*.jpg binary
+*.bin binary
+
+# Windows batch file must keep CRLF to work.
+*.bat text eol=crlf
+*.cmd text eol=crlf

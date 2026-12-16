@@ -1,0 +1,10 @@
+# Python leftovers
+__pycache__/
+*.pyc
+
+# converter scratch output
+tools/preview.png
+
+# Windows junk
+Thumbs.db
+desktop.ini

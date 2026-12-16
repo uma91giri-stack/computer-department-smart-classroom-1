@@ -11,6 +11,8 @@ second, while three LEDs slowly "breathe" in a wave.
    └──────────────────────┘
 ```
 
+![The six build steps - install, open, upload, fill the SD card, power on](docs/steps.png)
+
 **Contents**
 1. [What it can and cannot do](#1-what-it-can-and-cannot-do)
 2. [Parts](#2-parts)
@@ -62,39 +64,70 @@ A 32 GB card holds more than 700 hours.
 
 ## 3. Wiring
 
-Wire everything with the USB cable unplugged.
+![Wiring diagram - Arduino Uno, OLED, SD module and 3 LEDs](docs/wiring.png)
 
-```
-                       ARDUINO UNO
-                ┌───────────────────────┐
-   LED1 ──220Ω──┤ D3                    │
-   LED2 ──220Ω──┤ D5               A4   ├──── OLED SDA
-   LED3 ──220Ω──┤ D6               A5   ├──── OLED SCL
-                │                  GND  ├──── GND  (OLED + SD)
-                │                   5V  ├──── VCC  (OLED + SD)
-                │                  D10  ├──── SD   CS
-                │                  D11  ├──── SD   MOSI   (DI / CMD)
-                │                  D12  ├──── SD   MISO   (DO / DAT0)
-                │                  D13  ├──── SD   SCK    (CLK)
-                └───────────────────────┘
+**That picture is the whole job - follow the numbers.** Wire everything with the
+USB cable unplugged.
 
-   LED:  pin ── 220Ω ── long leg (anode)  ...  short leg (cathode) ── GND
-```
+### 3.1 The 10 wires (same numbers as the picture)
 
-| OLED pin | Arduino | | SD module pin | Arduino |
+| # | Colour | From (Arduino Uno) | To | What it is |
 |---|---|---|---|---|
-| VCC | 5V | | VCC (or 5V) | 5V |
-| GND | GND | | GND | GND |
-| SDA | A4 | | CS | D10 |
-| SCL | A5 | | MOSI (DI/CMD) | D11 |
-| | | | MISO (DO/DAT0) | D12 |
-| | | | SCK (CLK) | D13 |
+| 1 | red | **5V** | OLED **VCC** | power for the screen |
+| 2 | dark red | **5V** | SD module **VCC / 5V** | power for the card |
+| 3 | black | **GND** | OLED **GND** | ground |
+| 4 | grey | **GND** | SD module **GND** | ground |
+| 5 | blue | **A4** | OLED **SDA** | I2C data |
+| 6 | amber | **A5** | OLED **SCL** | I2C clock |
+| 7 | green | **D10** | SD **CS** | chip select |
+| 8 | orange | **D11** | SD **MOSI** (DI / CMD) | data to the card |
+| 9 | purple | **D12** | SD **MISO** (DO / DAT0) | data from the card |
+| 10 | brown | **D13** | SD **SCK** (CLK) | SPI clock |
+
+The colours are only there to make the picture readable - any colour wire works,
+just keep track of which one is which.
+
+### 3.2 The 3 LEDs (bottom left of the picture)
+
+| LED | Arduino pin | Wiring |
+|---|---|---|
+| LED 1 | **D3** | D3 -> 220 ohm -> long leg, short leg -> GND |
+| LED 2 | **D5** | D5 -> 220 ohm -> long leg, short leg -> GND |
+| LED 3 | **D6** | D6 -> 220 ohm -> long leg, short leg -> GND |
+
+* Long leg = **anode (+)**, short leg = **cathode (-)**. Backwards = it simply
+  never lights, nothing breaks.
+* All three cathodes can share **one** GND pin.
+* The LEDs are decoration: the player works with none connected.
+
+### 3.3 Where those pins are on the real board
+
+* Hold the Uno with the **USB socket on your left**: `A0...A5`, `GND`, `5V` are
+  on the **left** side, `D0...D13` are on the **right** side.
+* `D3`, `D5`, `D6` are the pins marked with `~` (PWM).
+* There are two `GND` pins next to the power header - both are ground, use either.
+
+### 3.4 The mistakes everybody makes
+
+| Mistake | What you see |
+|---|---|
+| SDA and SCL swapped | screen stays black |
+| **MOSI (D11) and MISO (D12) swapped** | `NO SD CARD` - the most common one |
+| CS not on **D10** | `NO SD CARD` |
+| SD module powered from 3.3 V while it has a regulator | card not detected, unstable |
+| OLED VCC on 3.3 V | dim or black screen |
+| LED legs reversed | that LED never lights |
+| anything connected to D0 / D1 | uploading fails |
+| GND not shared between the boards | random pixels, garbage |
+
+### 3.5 Notes
 
 * Feed the SD module from **5V** (it has its own 3.3 V regulator). If your module
   only has a `3.3V` pad, use the Uno's 3.3 V pin and keep the wires short.
-* **Never** use D0/D1 (USB serial), A4/A5 (OLED), D10–D13 (SD) for anything else.
-* LEDs must be on **PWM** pins: D3, D5, D6 (the sketch uses these three).
-* The LEDs are decoration — the player works with no LEDs connected.
+* **Never** use D0/D1 (USB serial), A4/A5 (OLED), D10-D13 (SD) for anything else.
+* Module pin order differs between shops: **read the names printed on the
+  module**, do not count from one end.
+* If the picture tears or flickers, shorten the wires and set `I2C_HZ = 100000`.
 
 ---
 
@@ -376,12 +409,19 @@ video_player\
   video_player.ino            the sketch you upload
   clip1.bin clip2.bin clip3.bin   demo clips -> copy to the SD card root
   README.md                   this manual
+  LICENSE                     MIT
+  docs\
+    wiring.png                the wiring diagram (same as section 3)
+    steps.png                 the 6-step poster (same as the top of this file)
   tools\
     copy_to_sd.py             copies the .bin files to the card root (checks FAT32)
+    CONVERT_VIDEO_DRAG_HERE.bat   drag a video onto it -> clipN.bin
     video_to_frames.py        mp4 / gif / image folder  ->  clipN.bin
     make_test_frames.py       rebuilds the 3 demo clips
     make_messages.py          rebuilds the splash / error pictures
     inject_messages.py        pastes those pictures into the sketch
+    make_wiring_diagram.py    redraws docs/wiring.png
+    make_steps_diagram.py     redraws docs/steps.png
     i2c_scan\i2c_scan.ino     finds the OLED address if the screen stays black
 ```
 
